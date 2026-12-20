@@ -24,6 +24,19 @@
   .mk-reveal { border-color: var(--line); }
   .mk-reveal.is-visible { border-color: var(--gold); }
   button { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+  button[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); }
+  /* Mirror the library's prefers-reduced-motion rule for demo toggling only. */
+  [data-reduced-motion="true"] .mk,
+  [data-reduced-motion="true"] .mk-stagger > *,
+  [data-reduced-motion="true"] .mk-reveal {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+    transform: none !important;
+    filter: none !important;
+    opacity: 1 !important;
+  }
 </style>
 </head>
 <body>
@@ -66,7 +79,10 @@
     <span class="chip">--mk-dist: 16px</span>
     <span class="chip">--mk-stagger-step: 60ms</span>
   </div>
-  <div class="row"><button id="replay">Replay entrance</button></div>
+  <div class="row">
+    <button id="replay">Replay entrance</button>
+    <button id="toggle-reduced-motion" type="button" aria-pressed="false">Reduced motion: off</button>
+  </div>
 </main>
 
 <script type="module">
@@ -75,13 +91,28 @@
   stagger("#stagger-demo", { step: 70, maxDelay: 280 });
   reveal("#reveal-demo > .card");
 
-  document.getElementById("replay").addEventListener("click", () => {
+  const replayEntrance = () => {
     // Re-trigger the entrance animations without a framework.
     for (const el of document.querySelectorAll(".mk")) {
       el.style.animation = "none";
       void el.offsetHeight;
       el.style.animation = "";
     }
+  };
+
+  document.getElementById("replay").addEventListener("click", replayEntrance);
+
+  const reducedMotionBtn = document.getElementById("toggle-reduced-motion");
+  reducedMotionBtn.addEventListener("click", () => {
+    const enabled = document.documentElement.dataset.reducedMotion !== "true";
+    if (enabled) {
+      document.documentElement.dataset.reducedMotion = "true";
+    } else {
+      delete document.documentElement.dataset.reducedMotion;
+    }
+    reducedMotionBtn.setAttribute("aria-pressed", String(enabled));
+    reducedMotionBtn.textContent = `Reduced motion: ${enabled ? "on" : "off"}`;
+    replayEntrance();
   });
 </script>
 </body>
