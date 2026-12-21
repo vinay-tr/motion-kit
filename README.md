@@ -58,6 +58,33 @@ staggerDelays(6, { step: 60 })                   // [0, 60, 120, 180, 240, 300]
 
 The pure helpers (`parseDuration`, `staggerDelays`, `staggerStyle`, `clamp`, `scrollProgress`) have no DOM dependency, so they also run on a server — useful to inline delays during SSR.
 
+## Cap the delay of a long list
+
+With 20 items and a 70 ms step, an uncapped list would wait 1,330 ms
+before its last item starts. Set `maxDelay: 280` to keep it responsive:
+
+```html
+<ul id="notifications" class="mk-stagger"></ul>
+<script type="module">
+  import { stagger } from "motion-kit";
+
+  const list = document.querySelector("#notifications");
+  for (let index = 1; index <= 20; index++) {
+    const item = document.createElement("li");
+    item.className = "mk mk-fade-up";
+    item.textContent = `Notification ${index}`;
+    list.append(item);
+  }
+
+  stagger(list, { step: 70, maxDelay: 280 });
+</script>
+```
+
+The first four items start at 0, 70, 140 and 210 ms. Items 5 through 20
+start together at 280 ms. This caps the delay before an animation starts,
+not its duration. Load the stylesheet as above; its reduced-motion rules
+still apply.
+
 ## Demo
 
 ```bash
